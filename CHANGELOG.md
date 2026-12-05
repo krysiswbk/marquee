@@ -1,3 +1,7 @@
+# 2.15.14
+
+- Restore Plex synopsis from library metadata when live sessions omit it, and show playback device, video, audio, and content rating on the kiosk Now Playing page.
+
 # 2.15.13
 
 - Track the exact installed kiosk browser and display service files in Git, and keep browser-test output outside the checkout.

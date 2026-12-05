@@ -16,6 +16,8 @@ SESSION = {
     "year": "2018", "runtime": "59m",
     "progress": {"offsetMs": 900000, "durationMs": 3540000},
     "session": {"device": "SHIELD", "client": "Plex", "platform": "Android", "local": True},
+    "stream": {"decision": "Direct Play", "sourceResolution": "1080p"},
+    "tracks": {"audio": {"display": "English (EAC3 5.1)"}},
 }
 
 
@@ -86,5 +88,16 @@ with sync_playwright() as playwright:
         assert boxes[".b-streetframe"]["bottom"] < boxes[".brain-dock"]["top"]
         assert not errors, (width, height, errors)
         page.close()
+    SESSION.pop("summary")
+    page = browser.new_page(viewport={"width": 1500, "height": 1000})
+    page.route("**/*", route)
+    page.goto("http://marquee.test/kiosk?view=plex", wait_until="domcontentloaded")
+    page.wait_for_function("document.querySelector('#playback-facts')?.textContent.includes('SHIELD')")
+    assert page.locator(".b-plot").is_visible()
+    assert not page.locator("#playback-facts").is_hidden()
+    for detail in ("SHIELD", "Direct Play", "1080p", "English (EAC3 5.1)"):
+        assert detail in page.locator("#playback-facts").inner_text()
+    assert page.locator("#playback-facts").evaluate("el => el.getBoundingClientRect().bottom < document.querySelector('.b-progress').getBoundingClientRect().top")
+    page.close()
     browser.close()
 print("PASS: Street playback keeps full description scrollable and theater lights visible")

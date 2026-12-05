@@ -710,13 +710,13 @@
   body.live-editing [data-layout] { outline:none; }
   body.live-editing .screen-controls, body.live-editing nav { display:none !important; }
 </style>
-<link rel="stylesheet" href="/brain.css?v=2.15.13">
-<link rel="stylesheet" href="/screens.css?v=2.15.13">
-<link rel="stylesheet" href="/weather-channel.css?v=2.15.13">
+<link rel="stylesheet" href="/brain.css?v=2.15.14">
+<link rel="stylesheet" href="/screens.css?v=2.15.14">
+<link rel="stylesheet" href="/weather-channel.css?v=2.15.14">
 <link rel="stylesheet" href="/scene-themes.css?v=2.9.7">
-<link rel="stylesheet" href="/sky-ambient.css?v=2.15.13">
-<link rel="stylesheet" href="/cast-weather-house.css?v=2.15.13">
-<link rel="stylesheet" href="/cast-media-sports.css?v=2.15.13">
+<link rel="stylesheet" href="/sky-ambient.css?v=2.15.14">
+<link rel="stylesheet" href="/cast-weather-house.css?v=2.15.14">
+<link rel="stylesheet" href="/cast-media-sports.css?v=2.15.14">
 <body data-template="spotlight">
 <img class="bg" id="bg" alt="">
 <img class="fa" id="fa1" alt=""><img class="fa" id="fa2" alt="">
@@ -759,7 +759,7 @@
     <p class="subtitle" id="subtitle"></p>
   </div>
   <div class="block b-meta" data-layout="meta"><div class="meta" id="meta"></div><span class="chip stinger" id="stinger" data-layout="stinger" hidden></span></div>
-  <div class="block b-plot" data-layout="plot" tabindex="0" role="region" aria-label="Synopsis"><p class="plot" id="plot"></p></div>
+  <div class="block b-plot" data-layout="plot" tabindex="0" role="region" aria-label="Playback details"><div class="playback-facts" id="playback-facts" hidden></div><p class="plot" id="plot"></p></div>
   <div class="block b-ratings" data-layout="ratings"><div class="scores" id="scores"></div></div>
   <div class="block b-progress" data-layout="progress">
     <div class="bar"><div class="fill" id="fill"></div></div>
@@ -817,14 +817,14 @@
 <time class="cast-clock-overlay" id="cast-clock-overlay"></time>
 <div class="idle-screen"><div class="idle-house"><div class="idle-kicker" id="idle-kicker">Home</div><div class="idle-greeting" id="idle-greeting"></div><div class="idle-state" id="idle-state" hidden></div><div class="idle-note" id="idle-note" hidden></div><time class="idle-clock" id="idle-clock"></time><div class="idle-date" id="idle-date"></div><div class="idle-weather" id="idle-weather" aria-label="Current weather"><div class="idle-weather-primary"><span class="idle-weather-icon" id="idle-weather-icon" aria-hidden="true"></span><strong id="idle-weather-temp"></strong><span id="idle-weather-condition"></span></div><div class="idle-weather-secondary"><span id="idle-weather-feels"></span><span id="idle-weather-range"></span><span id="idle-weather-rain"></span></div><div class="idle-weather-status" id="idle-weather-status"></div></div><div class="cast-house-status" id="cast-house-status" aria-label="Current house status" hidden></div></div><section class="home-outlook" id="home-outlook" aria-label="Weather outlook" hidden><div class="home-outlook-head"><span id="home-outlook-label">NEXT HOURS</span><span id="home-outlook-summary"></span></div><div class="home-outlook-hours" id="home-outlook-hours"></div><div class="home-outlook-days" id="home-outlook-days"></div><div class="home-outlook-next" id="home-outlook-next" hidden></div></section></div>
 <div class="ambient-veil" aria-hidden="true"></div>
-<script src="/lifecycle.js?v=2.15.13"></script>
-<script src="/state-contract.js?v=2.15.13"></script>
-<script src="/weather-channel.js?v=2.15.13"></script>
-<script src="/sky-ambient.js?v=2.15.13"></script>
-<script src="/weather-summary.js?v=2.15.13"></script>
-<script src="/now-playing-progress.js?v=2.15.13"></script>
-<script src="/brain.js?v=2.15.13"></script>
-<script src="/cast-house-status.js?v=2.15.13"></script>
+<script src="/lifecycle.js?v=2.15.14"></script>
+<script src="/state-contract.js?v=2.15.14"></script>
+<script src="/weather-channel.js?v=2.15.14"></script>
+<script src="/sky-ambient.js?v=2.15.14"></script>
+<script src="/weather-summary.js?v=2.15.14"></script>
+<script src="/now-playing-progress.js?v=2.15.14"></script>
+<script src="/brain.js?v=2.15.14"></script>
+<script src="/cast-house-status.js?v=2.15.14"></script>
 <script>
 
   const $ = id => document.getElementById(id);
@@ -1663,7 +1663,7 @@ ${chase.join('')}
       c.showRuntime !== false ? d.runtime : null,
       (!kioskPlayback && c.showMediaInfo !== false) ? d.media : null ].filter(Boolean).join('   ·   ');
     const metaHtml = (meta ? `<span>${esc(meta)}</span>` : '') +
-      (kioskPlayback ? '' : (c.showContentRating !== false ? ratingBadge(d.contentRating) : ''));
+      (c.showContentRating !== false ? ratingBadge(d.contentRating) : '');
     $('meta').innerHTML = metaHtml;
     const st = d.stinger
       ? (d.stinger.includes('after') ? 'After-credits scene' : 'During-credits scene')
@@ -1735,6 +1735,16 @@ ${chase.join('')}
       : (tracks.audio ? 'Off' : '');
     $('audio-track').textContent = audioText;
     $('subtitle-track').textContent = subtitleText;
+    const playbackFacts = kioskPlayback ? [
+      [deviceName || clientName ? 'PLAYING ON' : '', deviceName || clientName],
+      [decision || quality.length ? 'VIDEO' : '',
+        uniqueParts([quality.join(' · '), decision]).join(' · ')],
+      [audioText ? 'AUDIO' : '', audioText],
+      [tracks.subtitle ? 'SUBTITLES' : '', tracks.subtitle ? subtitleText : '']
+    ].filter(([label, value]) => label && value) : [];
+    $('playback-facts').innerHTML = playbackFacts.map(([label, value]) =>
+      `<div class="playback-fact"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
+    $('playback-facts').hidden = !playbackFacts.length;
 
     show('clock', shown.has('clock') && (CAST_DISPLAY || c.showClock !== false));
     show('weather', shown.has('weather')
@@ -1743,7 +1753,7 @@ ${chase.join('')}
       && !!(d.genres || []).length);
     show('identity', shown.has('identity'));
     show('meta', shown.has('meta') && metaHtml !== '');
-    show('plot', shown.has('plot') && c.showPlot !== false && !!d.summary);
+    show('plot', shown.has('plot') && ((c.showPlot !== false && !!d.summary) || playbackFacts.length > 0));
     show('ratings', !kioskPlayback && shown.has('ratings') && parts.length > 0);
     show('progress', shown.has('progress') && !!d.progress && c.showProgress !== false);
     show('poster', shown.has('poster') && !!d.poster);
@@ -2957,5 +2967,5 @@ ${chase.join('')}
   window.MarqueeLifecycle.register('surface-animation', {interval: 1000, refresh: () => paint()});
 </script>
 
-<script src="/kiosk-menu.js?v=2.15.13"></script>
-<script src="/kiosk-update.js?v=2.15.13"></script>
+<script src="/kiosk-menu.js?v=2.15.14"></script>
+<script src="/kiosk-update.js?v=2.15.14"></script>

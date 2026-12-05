@@ -22,6 +22,22 @@ class PlexSessionLifecycleTests(unittest.TestCase):
         self.state.start()
         self.addCleanup(self.state.stop)
 
+    def test_full_metadata_supplies_missing_live_session_synopsis(self):
+        item = video("playing")
+        metadata = ET.fromstring('<MediaContainer><Video summary="A complete episode synopsis."/></MediaContainer>')
+        with patch.object(media, "_meta_cache", {}), \
+             patch.object(media, "fetch_xml", return_value=metadata), \
+             patch.object(media, "download_art", return_value={}), \
+             patch.object(media, "fanart_api_key", return_value=""), \
+             patch.object(media, "TMDB_KEY", "", create=True):
+            extras = media.library_extras("34524")
+            self.assertEqual(extras["summary"], "A complete episode synopsis.")
+            self.assertEqual(media.parse_session(item, extras=lambda *_: extras)["summary"],
+                             "A complete episode synopsis.")
+            item.set("summary", "A newer live synopsis.")
+            self.assertEqual(media.parse_session(item, extras=lambda *_: extras)["summary"],
+                             "A newer live synopsis.")
+
     def test_powered_off_client_expires_after_five_minutes(self):
         stale = video()
         for now in (0, 5, 299):

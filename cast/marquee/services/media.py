@@ -454,11 +454,12 @@ def library_extras(rating_key, is_movie=False):
         return _meta_cache[rating_key]
     x = {"genres": [], "imdb": None, "stinger": [],
          "poster": False, "backdrop": False, "logo": False,
-         "fanartDoc": {}, "fanartMovie": is_movie}
+         "fanartDoc": {}, "fanartMovie": is_movie, "summary": ""}
     try:
         root = fetch_xml(f"/library/metadata/{rating_key}?includeRatings=1")
         item = root.find("./*")
         if item is not None:
+            x["summary"] = item.get("summary") or ""
             x["genres"] = [g.get("tag") for g in item.findall("Genre") if g.get("tag")]
             for r in item.findall("Rating"):
                 if (r.get("image") or "").startswith("imdb://") and r.get("value"):
@@ -927,8 +928,8 @@ def parse_session(video, extras=library_extras, position=None):
     progress = normalized_progress(a("viewOffset"), a("duration"))
     if progress:
         info["progress"] = progress
-    if a("summary"):
-        info["summary"] = a("summary")
+    if a("summary") or x.get("summary"):
+        info["summary"] = a("summary") or x["summary"]
     if x["genres"]:
         info["genres"] = x["genres"][:3]
     if x["stinger"]:

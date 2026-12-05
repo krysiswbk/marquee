@@ -856,6 +856,23 @@ body.brain-live:not(.kiosk-xbox-now-playing) .kiosk-section.now-playing-surface 
  body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .plot{
   font-size:clamp(17px,1.65vw,22px);line-height:1.35;
  }
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .playback-facts{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;
+  margin-bottom:clamp(18px,3vh,34px);padding-bottom:clamp(14px,2vh,24px);
+  border-bottom:1px solid #ffb8e366;
+ }
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .playback-fact{
+  min-width:0;display:grid;gap:4px;
+ }
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .playback-fact span{
+  color:#ff9bda;font-size:clamp(11px,.9vw,14px);font-weight:700;letter-spacing:.12em;
+ }
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .playback-fact strong{
+  color:#fff3fc;font-size:clamp(15px,1.25vw,19px);font-weight:600;line-height:1.25;
+  overflow-wrap:anywhere;
+ }
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .plot:empty{display:none}
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .playback-facts[hidden]{display:none}
  body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .b-streetframe{
   display:block!important;left:auto!important;right:6vw;top:14vh;
   width:min(31vw,41vh);height:auto;aspect-ratio:392/552;z-index:1;
@@ -885,6 +902,9 @@ body.brain-live:not(.kiosk-xbox-now-playing) .kiosk-section.now-playing-surface 
  }
  body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .stage > .b-poster[hidden],
  body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .stage:has(> .b-poster[hidden]) > .b-streetframe{display:none!important}
+}
+@media(max-width:700px){
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .playback-facts{grid-template-columns:1fr;gap:8px}
 }
 body.brain-live:not(.kiosk-xbox-now-playing) .kiosk-section.now-playing-surface .kiosk-home-action{background:#291542!important;color:#ff8cdd!important;border-color:#ff4fc8!important}
 body.brain-live:not(.kiosk-xbox-now-playing) .kiosk-section.now-playing-surface .kiosk-retry{background:#1b1233!important;color:#ff8cdd!important;border-color:#53316e!important}
