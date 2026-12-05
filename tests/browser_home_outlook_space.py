@@ -22,7 +22,8 @@ HOURS = [
 ]
 WEATHER = {"temp": 3, "condition": "sunny", "updated": time.time(),
            "observed_at": NOW.isoformat(), "forecast_updated": time.time(),
-           "hourly": HOURS, "daily": []}
+           "hourly": HOURS, "daily": [{"datetime": (NOW + timedelta(hours=30)).isoformat(),
+                                        "temperature": 4, "templow": 0, "condition": "partlycloudy"}]}
 BRAIN = {"fresh": True, "people": [{"name": "Kris", "state": "Home"}],
          "openings": [], "events": [], "cards": [], "alerts": []}
 
@@ -55,6 +56,12 @@ with sync_playwright() as playwright:
         count = page.locator("#home-outlook-hours .home-outlook-hour").count()
         assert count == expected, (width, height, count)
         if expected == 8:
+            assert page.evaluate("!document.querySelector('#home-outlook-next').hidden")
+            assert page.evaluate("""() => {
+              const panel = document.querySelector('#home-outlook').getBoundingClientRect();
+              const footer = document.querySelector('#home-outlook-next').getBoundingClientRect();
+              return footer.bottom <= panel.bottom - 4;
+            }""")
             visible = "Array.from(document.querySelectorAll('#home-outlook-hours .home-outlook-hour')).filter(cell => getComputedStyle(cell).display !== 'none').length"
             assert page.evaluate("""() => {
               const panel = document.querySelector('#home-outlook').getBoundingClientRect();

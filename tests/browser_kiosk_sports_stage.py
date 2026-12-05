@@ -1,13 +1,15 @@
 """Deterministic direct-kiosk sports stage contracts and screenshot fixtures."""
 
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-VIEWPORTS = [(1500, 900), (1920, 1080), (3000, 2000), (1920, 540), (700, 900), (430, 852), (320, 720)]
+VIEWPORTS = [(1500, 800), (1500, 900), (1920, 1080), (3000, 2000), (1920, 540), (700, 900), (430, 852), (320, 720)]
 SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23b6f378'/%3E%3C/svg%3E"
+NOW = datetime.now(timezone.utc)
 
 
 def context(state="UPCOMING", logos=True, long_names=False, title="Toronto Maple Leafs"):
@@ -20,7 +22,7 @@ def context(state="UPCOMING", logos=True, long_names=False, title="Toronto Maple
     if state in ("RESULT", "POST_EVENT"):
         left["score"], right["score"] = "4", "2"
     live = state == "LIVE"
-    return {"id": "nhl:fixture", "provider": "nhl", "source": "nhl", "title": title, "subtitle": "NHL Hockey", "detail": "Scotiabank Arena", "broadcast": "Sportsnet", "starts": "2026-10-01T23:00:00+00:00", "eventState": state, "status": "Final" if state in ("RESULT", "POST_EVENT") else "In Progress" if live else "Coming up", "sourceStatus": "Final" if state in ("RESULT", "POST_EVENT") else "In Progress" if live else "", "left": left, "right": right, "targets": ["kiosk"], "expires": "2026-12-05T00:00:00+00:00", "rows": [], "lastGoal": "1st 9:08 · MTL · Cole Caufield", "powerPlay": "MTL" if live else "", "scoreDetails": ["1st 9:08 · MTL · Cole Caufield Goal (2), assists: Nick Suzuki", "2nd 2:14 · TOR · Auston Matthews Goal (4)"] if live else []}
+    return {"id": "nhl:fixture", "provider": "nhl", "source": "nhl", "title": title, "subtitle": "NHL Hockey", "detail": "Scotiabank Arena", "broadcast": "Sportsnet", "starts": (NOW + timedelta(days=1)).isoformat(), "eventState": state, "status": "Final" if state in ("RESULT", "POST_EVENT") else "In Progress" if live else "Coming up", "sourceStatus": "Final" if state in ("RESULT", "POST_EVENT") else "In Progress" if live else "", "left": left, "right": right, "targets": ["kiosk"], "expires": (NOW + timedelta(days=2)).isoformat(), "rows": [], "lastGoal": "1st 9:08 · MTL · Cole Caufield", "powerPlay": "MTL" if live else "", "scoreDetails": ["1st 9:08 · MTL · Cole Caufield Goal (2), assists: Nick Suzuki", "2nd 2:14 · TOR · Auston Matthews Goal (4)"] if live else []}
 
 
 def run():
@@ -66,6 +68,25 @@ def run():
                     assert page.locator(".kiosk-section").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), (width, height, fixture)
                     geometry = page.locator(".kiosk-broadcast-matchup").evaluate("el => { const r=el.getBoundingClientRect(), p=el.closest('.kiosk-section').getBoundingClientRect(), i=el.querySelector('img,.kiosk-team-mark'); return {ok:r.width > 0 && r.height > 0 && r.bottom <= p.bottom + 1, r:{y:r.y,bottom:r.bottom,height:r.height}, p:{y:p.y,bottom:p.bottom,height:p.height}, css:i ? {height:getComputedStyle(i).height,width:getComputedStyle(i).width} : null, children:[...el.children].map(x=>({tag:x.tagName,rect:x.getBoundingClientRect().toJSON(),font:getComputedStyle(x).fontSize}))}; }")
                     assert geometry["ok"], (width, height, fixture, geometry)
+                    if width >= 1000 and height >= 700:
+                        inset = page.locator('.kiosk-sport-feature').evaluate("""el => {
+                            const style = getComputedStyle(el);
+                            const panel = el.closest('.kiosk-section').getBoundingClientRect();
+                            const card = el.getBoundingClientRect();
+                            const eyebrow = el.querySelector('.kiosk-sport-eyebrow').getBoundingClientRect();
+                            return {padding: parseFloat(style.paddingLeft), border: parseFloat(style.borderTopWidth),
+                                    innerLeft: eyebrow.left - card.left, cardBottom: card.bottom, panelBottom: panel.bottom};
+                        }""")
+                        assert inset['padding'] >= 24 and inset['border'] >= 3, (width, height, fixture, inset)
+                        assert inset['innerLeft'] >= 24, (width, height, fixture, inset)
+                        if inset['cardBottom'] > inset['panelBottom'] + 1:
+                            scroller = page.locator('.kiosk-section')
+                            assert scroller.evaluate('el => el.scrollHeight > el.clientHeight'), (width, height, fixture, inset)
+                            scroller.evaluate('el => el.scrollTop = el.scrollHeight')
+                            assert page.locator('.kiosk-sport-feature').evaluate("""el =>
+                                el.getBoundingClientRect().bottom <=
+                                el.closest('.kiosk-section').getBoundingClientRect().bottom + 1
+                            """), (width, height, fixture, inset)
                     if fixture == "scheduled":
                         assert page.locator(".kiosk-broadcast-state").inner_text() == "VS"
                         if width == 1500:
@@ -87,8 +108,8 @@ def run():
                                         panelScroll: el.closest('.kiosk-section').scrollHeight - el.closest('.kiosk-section').clientHeight};
                             }""")
                             assert spread["featureHeight"] >= 1000, spread
-                            assert spread["eyebrowTop"] <= spread["layoutTop"] + 1, spread
-                            assert spread["contextBottom"] >= spread["layoutBottom"] - 1, spread
+                            assert spread["eyebrowTop"] >= spread["layoutTop"] + 24, spread
+                            assert spread["contextBottom"] <= spread["layoutBottom"] - 24, spread
                             assert spread["panelScroll"] == 0, spread
                         page.wait_for_timeout(250)
                         assert page.locator(".kiosk-broadcast-layout h2").count() == 0, page.evaluate("() => document.querySelector('.kiosk-broadcast-layout h2')?.parentElement?.outerHTML")

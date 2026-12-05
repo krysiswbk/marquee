@@ -1,3 +1,8 @@
+# 2.15.9
+
+- Keep the eight-hour Home forecast and tomorrow summary inside the kiosk weather card above the house feed.
+- Give NHL and UFC matchup panels clear inner gutters and borders, with compact vertical spacing on shorter screens.
+
 # 2.15.8
 
 - Recover eligible Cast displays when a receiver loses DashCast or its document stops reporting, while respecting room presence and manual holds.
