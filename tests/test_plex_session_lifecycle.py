@@ -38,6 +38,21 @@ class PlexSessionLifecycleTests(unittest.TestCase):
             self.assertEqual(media.parse_session(item, extras=lambda *_: extras)["summary"],
                              "A newer live synopsis.")
 
+    def test_series_overview_fills_episode_with_no_description(self):
+        item = video("playing")
+        episode = ET.fromstring('<MediaContainer><Video type="episode" grandparentRatingKey="show-1"/></MediaContainer>')
+        series = ET.fromstring('<MediaContainer><Directory type="show" summary="The series story."/></MediaContainer>')
+        with patch.object(media, "_meta_cache", {}), \
+             patch.object(media, "fetch_xml", side_effect=[episode, series]) as fetch, \
+             patch.object(media, "download_art", return_value={}), \
+             patch.object(media, "fanart_api_key", return_value=""), \
+             patch.object(media, "TMDB_KEY", "", create=True):
+            extras = media.library_extras("34524")
+            result = media.parse_session(item, extras=lambda *_: extras)
+            self.assertEqual(result["summary"], "The series story.")
+            self.assertEqual(result["summarySource"], "Series overview")
+            self.assertEqual(fetch.call_count, 2)
+
     def test_powered_off_client_expires_after_five_minutes(self):
         stale = video()
         for now in (0, 5, 299):

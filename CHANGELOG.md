@@ -1,3 +1,7 @@
+# 2.15.15
+
+- Use the Plex series overview, labeled as such, when an episode and its live session have no synopsis.
+
 # 2.15.14
 
 - Restore Plex synopsis from library metadata when live sessions omit it, and show playback device, video, audio, and content rating on the kiosk Now Playing page.

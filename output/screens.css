@@ -856,6 +856,11 @@ body.brain-live:not(.kiosk-xbox-now-playing) .kiosk-section.now-playing-surface 
  body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .plot{
   font-size:clamp(17px,1.65vw,22px);line-height:1.35;
  }
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .plot-label{
+  display:block;margin-bottom:8px;color:#ff9bda;font-size:clamp(11px,.9vw,14px);
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+ }
+ body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .plot-label[hidden]{display:none}
  body.brain-live:is(.kiosk-now-playing,.kiosk-playback-active)[data-template=street] .playback-facts{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;
   margin-bottom:clamp(18px,3vh,34px);padding-bottom:clamp(14px,2vh,24px);

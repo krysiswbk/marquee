@@ -460,6 +460,14 @@ def library_extras(rating_key, is_movie=False):
         item = root.find("./*")
         if item is not None:
             x["summary"] = item.get("summary") or ""
+            series_item = None
+            if not x["summary"] and item.get("type") == "episode" \
+                    and item.get("grandparentRatingKey"):
+                series_item = fetch_xml("/library/metadata/"
+                                        + item.get("grandparentRatingKey")).find("./*")
+                if series_item is not None and series_item.get("summary"):
+                    x["summary"] = series_item.get("summary")
+                    x["summarySource"] = "Series overview"
             x["genres"] = [g.get("tag") for g in item.findall("Genre") if g.get("tag")]
             for r in item.findall("Rating"):
                 if (r.get("image") or "").startswith("imdb://") and r.get("value"):
@@ -482,8 +490,8 @@ def library_extras(rating_key, is_movie=False):
                 else:
                     # fanart.tv keys TV on the SHOW's TheTVDB id; an episode's
                     # own tvdb guid is the episode, so read the grandparent.
-                    show = item
-                    if item.get("grandparentRatingKey"):
+                    show = series_item if series_item is not None else item
+                    if show is item and item.get("grandparentRatingKey"):
                         show = fetch_xml("/library/metadata/"
                                          + item.get("grandparentRatingKey")).find("./*")
                     guids = ([(g.get("id") or "") for g in show.findall("Guid")]
@@ -930,6 +938,8 @@ def parse_session(video, extras=library_extras, position=None):
         info["progress"] = progress
     if a("summary") or x.get("summary"):
         info["summary"] = a("summary") or x["summary"]
+        if not a("summary") and x.get("summarySource"):
+            info["summarySource"] = x["summarySource"]
     if x["genres"]:
         info["genres"] = x["genres"][:3]
     if x["stinger"]:
