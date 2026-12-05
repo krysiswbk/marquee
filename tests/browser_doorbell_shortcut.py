@@ -85,6 +85,12 @@ with sync_playwright() as playwright:
             home.click()
             page.get_by_role("heading", name="Home controls").wait_for()
             assert page.url == HA_BASE + "/0?BrowserID=a38e5c41-b99f0451"
+            page.goto("http://10.10.9.5:8123/local/kiosk-marquee.html", wait_until="domcontentloaded")
+            page.locator("#ha-actions").get_by_role("link", name="Cameras").click()
+            page.get_by_role("heading", name="Cameras").wait_for()
+            page.goto("http://10.10.9.5:8123/local/kiosk-marquee.html", wait_until="domcontentloaded")
+            page.locator("#ha-actions").get_by_role("link", name="Home controls").click()
+            page.get_by_role("heading", name="Home controls").wait_for()
         page.close()
 
     if not BASELINE:

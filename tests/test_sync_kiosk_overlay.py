@@ -47,4 +47,5 @@ def test_wrapper_keeps_browser_mod_connected_and_has_ha_return():
     source = (Path(__file__).parents[1] / "integrations/homeassistant/kiosk_marquee_wrapper.html").read_text()
     assert all(part in source for part in ("width: 100vw", "height: 100dvh", "src=\"/browser-mod?BrowserID="))
     assert 'href="/dashboard-homepage/0?BrowserID=' in source
+    assert 'href="/dashboard-homepage/cameras?BrowserID=' in source
     assert "&open=' + Date.now()" in source

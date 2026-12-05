@@ -1,3 +1,7 @@
+# 2.15.11
+
+- Keep Home controls and Cameras visible in the HA kiosk wrapper for direct access on the physical screen.
+
 # 2.15.10
 
 - Make the kiosk Home controls and Doorbell buttons navigate through the Home Assistant wrapper to the home and cameras dashboards.
