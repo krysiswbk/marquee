@@ -25,14 +25,21 @@
   const installedHaPopup=window.top!==window&&!castReceiver&&q.get('v')?.startsWith('household-desk-');
   if(installedHaPopup)
     dashboardUrl='http://10.10.9.5:8123/dashboard-homepage/0?BrowserID=a38e5c41-b99f0451';
+  const openHaView=view=>{
+    if(installedHaPopup){
+      window.parent.postMessage({type:'marquee:open-ha-view',view},'http://10.10.9.5:8123');
+    } else if(view==='home') {
+      window.top.location.href=dashboardUrl;
+    }
+  };
   if(dashboardUrl&&!castReceiver){
     const actions=document.createElement('div');actions.className='brain-dock-actions';
     const close=document.createElement('button');close.type='button';close.className='brain-dock-close';close.textContent='Home controls';close.setAttribute('aria-label','Home controls in Home Assistant');
-    close.onclick=()=>{ window.top.location.href=dashboardUrl; };
+    close.onclick=()=>openHaView('home');
     actions.append(close);
     if(installedHaPopup){
       const doorbell=document.createElement('button');doorbell.type='button';doorbell.className='brain-dock-close brain-dock-doorbell';doorbell.textContent='Doorbell';doorbell.setAttribute('aria-label','Doorbell camera in Home Assistant');
-      doorbell.onclick=()=>{ window.top.location.href='http://10.10.9.5:8123/dashboard-homepage/cameras?BrowserID=a38e5c41-b99f0451'; };
+      doorbell.onclick=()=>openHaView('cameras');
       actions.append(doorbell);
     }
     dock.append(actions);

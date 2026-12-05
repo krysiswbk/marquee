@@ -14,7 +14,18 @@
 <iframe id="ha-keepalive" title="Home Assistant connection" aria-hidden="true" src="/browser-mod?BrowserID=a38e5c41-b99f0451"></iframe>
 <a id="home" href="/dashboard-homepage/0?BrowserID=a38e5c41-b99f0451" aria-label="Home controls" title="Home controls">&times;</a>
 <script>
-  document.getElementById('marquee').src =
+  const marquee = document.getElementById('marquee');
+  const haViews = {
+    home: '/dashboard-homepage/0?BrowserID=a38e5c41-b99f0451',
+    cameras: '/dashboard-homepage/cameras?BrowserID=a38e5c41-b99f0451',
+  };
+  window.addEventListener('message', event => {
+    if (event.source !== marquee.contentWindow || event.origin !== 'http://10.10.9.37:8084') return;
+    if (event.data?.type !== 'marquee:open-ha-view') return;
+    const destination = haViews[event.data.view];
+    if (destination) window.location.assign(destination);
+  });
+  marquee.src =
     'http://10.10.9.37:8084/kiosk?v=household-desk-2.12.99-html&open=' + Date.now();
 </script>
 </html>

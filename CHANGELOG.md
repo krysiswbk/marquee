@@ -1,3 +1,7 @@
+# 2.15.10
+
+- Make the kiosk Home controls and Doorbell buttons navigate through the Home Assistant wrapper to the home and cameras dashboards.
+
 # 2.15.9
 
 - Keep the eight-hour Home forecast and tomorrow summary inside the kiosk weather card above the house feed.

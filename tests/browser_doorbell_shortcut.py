@@ -7,10 +7,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / "REPORTS/marquee-visual-campaign/doorbell-shortcut-batch12"
+EVIDENCE = Path(os.environ.get("MARQUEE_SHORTCUT_EVIDENCE", "/home/wbk/REPORTS/kiosk-dashboard-20261205/ha-shortcuts"))
 BASELINE = os.environ.get("MARQUEE_DOORBELL_BASELINE") == "1"
 HA_BASE = "http://10.10.9.5:8123/dashboard-homepage"
-MARKER = "household-desk-2.12.80"
 
 
 def state():
@@ -25,15 +24,12 @@ def state():
 
 def routes(request):
     url = request.request.url
+    if url.startswith("http://10.10.9.5:8123/local/kiosk-marquee.html"):
+        return request.fulfill(path=str(ROOT / "integrations/homeassistant/kiosk_marquee_wrapper.html"), content_type="text/html")
     if url.startswith(HA_BASE):
         view = "Cameras" if "/cameras" in url else "Home controls"
         return request.fulfill(body=f"<h1>{view}</h1>", content_type="text/html")
-    if url.startswith("http://ha.test/dashboard"):
-        return request.fulfill(
-            body=f'<iframe src="http://marquee.test/kiosk?v={MARKER}" referrerpolicy="no-referrer" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>',
-            content_type="text/html", headers={"Referrer-Policy": "no-referrer"},
-        )
-    path = url.split("?", 1)[0].split("marquee.test", 1)[-1]
+    path = url.split("?", 1)[0].split("10.10.9.37:8084", 1)[-1].split("marquee.test", 1)[-1]
     if path in ("/kiosk", "/live"):
         return request.fulfill(path=str(ROOT / "output/index.html"), content_type="text/html")
     if path == "/api/brain":
@@ -59,10 +55,9 @@ with sync_playwright() as playwright:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/*", routes)
-        page.goto("http://ha.test/dashboard", wait_until="domcontentloaded")
-        popup = page.frame_locator("iframe")
+        page.goto("http://10.10.9.5:8123/local/kiosk-marquee.html", wait_until="domcontentloaded")
+        popup = page.frame_locator("#marquee")
         popup.locator("body.idle #brain-house[data-state=ready]").wait_for()
-        assert popup.locator("body").evaluate("() => document.referrer === ''")
         page.wait_for_timeout(650)
         page.screenshot(path=str(dest / f"ha-popup-{width}x{height}.png"))
         if not BASELINE:
@@ -85,6 +80,11 @@ with sync_playwright() as playwright:
             doorbell.press("Enter")
             page.get_by_role("heading", name="Cameras").wait_for()
             assert page.url == HA_BASE + "/cameras?BrowserID=a38e5c41-b99f0451"
+            page.goto("http://10.10.9.5:8123/local/kiosk-marquee.html", wait_until="domcontentloaded")
+            home = page.frame_locator("#marquee").get_by_role("button", name="Home controls in Home Assistant")
+            home.click()
+            page.get_by_role("heading", name="Home controls").wait_for()
+            assert page.url == HA_BASE + "/0?BrowserID=a38e5c41-b99f0451"
         page.close()
 
     if not BASELINE:
@@ -97,4 +97,4 @@ with sync_playwright() as playwright:
             assert page.get_by_role("button", name="Home controls in Home Assistant").count() == 0
             page.close()
     browser.close()
-    print("PASS: HA popup doorbell route, target, focus, no-referrer and direct/Cast isolation")
+    print("PASS: HA wrapper home and camera routes, focus, and direct/Cast isolation")
