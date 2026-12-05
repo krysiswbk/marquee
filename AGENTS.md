@@ -19,6 +19,7 @@
 - Preserve a temporary recovery copy during a deployment if needed. Once the new release is healthy and verified, remove temporary rollback images and source archives. The desired steady state is one running `marquee:local` image, no dangling or build-cache images, one `main` branch, and no scratch backups. Never delete `/opt/marquee/data`, `/opt/marquee/marquee.env`, HA state, or user evidence as cleanup.
 - If pushing or deploying is blocked, report the exact blocker and leave the task explicitly incomplete. Never describe a local-only change as installed, deployed, or finished.
 - Documentation-only changes to agent/developer instructions do not require rebuilding the application image. They must still be committed and pushed to `origin/main` so future sessions receive them.
+- The physical kiosk browser supervisor, its user service, the display agent service, and its drop-ins are sourced from `integrations/homeassistant/`. Before declaring source and kiosk aligned, compare the installed files against those sources by hash. VM221 AppDaemon launchers and the HA-hosted wrapper likewise must match their source files; remove temporary rollback copies after verified installation.
 
 ## Verification and reporting
 

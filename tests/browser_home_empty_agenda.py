@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / "REPORTS/marquee-visual-campaign/empty-agenda-batch13"
+EVIDENCE = Path(os.environ.get("MARQUEE_BROWSER_EVIDENCE_DIR", "/home/wbk/REPORTS/marquee-browser-tests")) / "empty-agenda"
 BASELINE = os.environ.get("MARQUEE_EMPTY_AGENDA_BASELINE") == "1"
 PHASE = "before" if BASELINE else "after"
 

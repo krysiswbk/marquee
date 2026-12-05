@@ -1,0 +1,14 @@
+[Unit]
+Description=Marquee and Home Assistant Firefox kiosk
+After=graphical-session.target network-online.target
+Wants=network-online.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/home/wbk/.local/bin/marquee-kiosk-browser
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / "REPORTS/marquee-visual-campaign/home-usefulness-batch10"
+EVIDENCE = Path(os.environ.get("MARQUEE_BROWSER_EVIDENCE_DIR", "/home/wbk/REPORTS/marquee-browser-tests")) / "home-usefulness"
 EVIDENCE.mkdir(parents=True, exist_ok=True)
 
 

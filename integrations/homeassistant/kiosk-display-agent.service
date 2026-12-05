@@ -1,0 +1,22 @@
+[Unit]
+Description=Constrained MQTT backlight control for the Home Assistant kiosk
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wbk
+Group=wbk
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+ExecStart=/home/wbk/.local/share/pipx/venvs/lnxlink/bin/python /usr/local/sbin/kiosk-display-agent
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/sys/class/backlight/intel_backlight
+
+[Install]
+WantedBy=multi-user.target

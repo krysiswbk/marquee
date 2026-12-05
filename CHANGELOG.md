@@ -1,3 +1,8 @@
+# 2.15.13
+
+- Track the exact installed kiosk browser and display service files in Git, and keep browser-test output outside the checkout.
+- Remove obsolete visual-campaign screenshots and reports from the source tree; retain the text reports under `/home/wbk/REPORTS`.
+
 # 2.15.12
 
 - Make the kiosk Home controls and Doorbell buttons navigate through the Home Assistant wrapper to the home and cameras dashboards.
