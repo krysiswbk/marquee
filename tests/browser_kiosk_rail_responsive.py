@@ -45,12 +45,19 @@ with sync_playwright() as playwright:
                         {"id": f"{key}:one", "provider": key, "title": f"{key.upper()} fixture",
                          "starts": "2099-01-01T12:00:00Z"}
                         for key in DESTINATIONS
-                    ]})
+                    ], "browse": {key: [{"id": f"{key}:browse", "provider": key,
+                                        "title": f"{key.upper()} fixture",
+                                        "starts": "2099-01-01T12:00:00Z"}]
+                                  for key in ("nhl", "ufc", "pfl")}})
                 if path == "/providers":
                     return route.fulfill(json={"providers": {
                         **{key: {"state": "ok"} for key in DESTINATIONS},
                         "plex": {"state": "ok", "contexts": [{"playing": True, "title": "Fixture"}]},
                     }})
+                if path == "/now-playing.json":
+                    return route.fulfill(json={"playing": True, "state": "playing",
+                                               "type": "episode", "key": "fixture",
+                                               "title": "Fixture"})
                 if path in ("/settings.json", "/live-settings.json"):
                     return route.fulfill(json={"transitionMs": 0})
                 if path == "/ambient.json":
@@ -71,6 +78,7 @@ with sync_playwright() as playwright:
 
             page.goto(f"http://marquee.test/kiosk?view={destination}", wait_until="domcontentloaded")
             page.wait_for_selector(f'.kiosk-primary [data-view="{destination}"][aria-current="page"]')
+            page.wait_for_function("document.body.classList.contains('kiosk-now-playing') || document.querySelector('.kiosk-primary [data-view=plex]') && document.querySelector('.kiosk-primary [data-view=gaming]')")
 
             assert page.locator('[aria-current="page"]').count() == 1, (width, destination)
             assert page.locator('.kiosk-more[aria-current]').count() == 0

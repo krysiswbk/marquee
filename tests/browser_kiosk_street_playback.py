@@ -29,9 +29,13 @@ def route(request):
         "/now-playing.json": SESSION,
         "/settings.json": {"template": "street", "theme": "synthwave"},
         "/live-settings.json": {"template": "street", "theme": "synthwave"},
-        "/api/config": {"providers": {"plex": {"enabled": True, "targets": ["kiosk"]}}},
-        "/contexts": {"contexts": []},
-        "/providers": {"providers": {"plex": {"state": "ok"}}},
+        "/api/config": {"providers": {key: {"enabled": True, "targets": ["kiosk"]}
+                                      for key in ("plex", "movies", "gaming")}},
+        "/contexts": {"contexts": [{"id": key + ":one", "provider": key,
+                                   "title": key, "starts": "2099-01-01T12:00:00Z"}
+                                  for key in ("movies", "gaming")]},
+        "/providers": {"providers": {key: {"state": "ok"}
+                                    for key in ("plex", "movies", "gaming")}},
         "/weather": {"temp": 17, "condition": "clear-night", "hourly": [], "daily": []},
         "/ambient.json": {"opacity": 0},
     }
@@ -54,7 +58,7 @@ with sync_playwright() as playwright:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/*", route)
-        page.goto("http://marquee.test/kiosk", wait_until="domcontentloaded")
+        page.goto("http://marquee.test/kiosk?view=plex", wait_until="domcontentloaded")
         page.wait_for_function("document.body.dataset.template === 'street' && document.querySelector('#plot')?.textContent.length > 500")
         page.wait_for_function("document.querySelector('.b-poster')?.getBoundingClientRect().width > 0")
         page.wait_for_timeout(300)
@@ -99,5 +103,23 @@ with sync_playwright() as playwright:
         assert detail in page.locator("#playback-facts").inner_text()
     assert page.locator("#playback-facts").evaluate("el => el.getBoundingClientRect().bottom < document.querySelector('.b-progress').getBoundingClientRect().top")
     page.close()
+    home = browser.new_page(viewport={"width": 1500, "height": 1000})
+    home.route("**/*", route)
+    home.goto("http://marquee.test/kiosk", wait_until="domcontentloaded")
+    home.wait_for_function("document.querySelector('.kiosk-rail [data-view=plex]') && document.body.classList.contains('idle')")
+    assert home.locator("#brain-house").is_visible()
+    assert not home.locator("body.kiosk-playback-active").count()
+    assert home.locator("html").get_attribute("data-kiosk-theme") == "synthwave"
+    assert home.locator('.kiosk-primary [data-view="movies"]').is_visible()
+    assert not home.locator('.kiosk-primary [data-view="gaming"]').is_visible()
+    assert home.locator('.kiosk-menu [data-view="gaming"]').count() == 1
+    home.locator('.kiosk-primary [data-view="plex"]').click()
+    home.wait_for_function("document.body.classList.contains('kiosk-now-playing')")
+    assert home.locator("#title").inner_text() == SESSION["title"]
+    assert home.locator("html").get_attribute("data-kiosk-theme") == "synthwave"
+    home.locator('.kiosk-primary [data-view=""]').click()
+    home.wait_for_function("document.body.classList.contains('idle') && !document.body.classList.contains('kiosk-playback-active')")
+    assert home.locator("#brain-house").is_visible()
+    home.close()
     browser.close()
 print("PASS: Street playback keeps full description scrollable and theater lights visible")

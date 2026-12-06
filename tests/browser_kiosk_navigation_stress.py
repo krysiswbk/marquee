@@ -29,13 +29,17 @@ def install_routes(page):
                 {"id": f"{key}:fixture", "provider": key,
                  "title": f"{key} fixture", "starts": "2099-01-01T12:00:00Z"}
                 for key in DESTINATIONS if key != "plex"
-            ]})
+            ], "browse": {key: [{"id": f"{key}:browse", "provider": key,
+                                "title": f"{key} fixture",
+                                "starts": "2099-01-01T12:00:00Z"}]
+                          for key in ("nhl", "ufc", "pfl")}})
         if path == "/providers":
             return request.fulfill(json={"providers": {
                 key: {"state": "ok"} for key in DESTINATIONS
             }})
         if path == "/now-playing.json":
-            return request.fulfill(json={"playing": False, "state": "idle", "availability": "idle"})
+            return request.fulfill(json={"playing": True, "state": "playing",
+                                         "type": "episode", "key": "fixture", "title": "Fixture"})
         if path in ("/settings.json", "/live-settings.json"):
             return request.fulfill(json={"transitionMs": 0})
         if path == "/ambient.json":
@@ -72,7 +76,7 @@ with sync_playwright() as playwright:
     )
     for width, height in ((390, 844), (800, 900), (1500, 1000)):
         context = browser.new_context(viewport={"width": width, "height": height}, has_touch=True)
-        for direct_view, expected_theme in (("", "synthwave"), ("calendar", "synthwave"), ("plex", "plex")):
+        for direct_view, expected_theme in (("", "synthwave"), ("calendar", "synthwave"), ("plex", "synthwave")):
             cold_page = context.new_page()
             install_routes(cold_page)
             cold_page.route("**/kiosk-menu.js*", lambda route: route.abort())
@@ -99,12 +103,6 @@ with sync_playwright() as playwright:
                 if not direct_view:
                     assert "rgba(255, 79, 200," in initial_canvas["contextImage"], (width, initial_canvas)
                     assert initial_canvas["contextAccent"] == "rgb(255, 112, 210)", (width, initial_canvas)
-            elif expected_theme == "plex":
-                plex_palette = cold_page.evaluate("""() => ({
-                  background:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
-                  accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
-                })""")
-                assert plex_palette == {"background":"#101d2a", "accent":"#ffe278"}, (width, plex_palette)
             cold_page.close()
         page = context.new_page()
         install_routes(page)
@@ -127,14 +125,11 @@ with sync_playwright() as playwright:
                 # navigation, then activate during its render window.
                 page.evaluate("window.MarqueeNavigation.refresh()")
                 activate(page, destination, touch=index % 2 == 0)
-                assert page.locator("html").get_attribute("data-kiosk-theme") == ("plex" if destination == "plex" else "synthwave")
+                assert page.locator("html").get_attribute("data-kiosk-theme") == "synthwave"
                 active_link = page.locator(f'.kiosk-primary a[data-view="{destination}"]')
                 active_link.evaluate("el => el.focus()")
                 selected_colors = active_link.evaluate("el => ({outline:getComputedStyle(el).outlineColor,border:getComputedStyle(el).borderColor,background:getComputedStyle(el).backgroundColor})")
-                if destination == "plex":
-                    assert selected_colors["border"] == "rgb(85, 102, 125)", (width, destination, selected_colors)
-                else:
-                    assert selected_colors["border"] == "rgb(255, 79, 200)", (width, destination, selected_colors)
+                assert selected_colors["border"] == "rgb(255, 79, 200)", (width, destination, selected_colors)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, height, destination)
                 if destination not in ("plex", "weather"):
                     surface = page.locator("#kiosk-panel")

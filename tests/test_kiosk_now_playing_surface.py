@@ -21,11 +21,11 @@ class KioskNowPlayingSurfaceContractTests(unittest.TestCase):
         self.assertIn("Media service unavailable", MENU)
         self.assertIn("state:'idle'", MENU)
         # No selected browse item may replace an authoritative Plex response.
-        self.assertIn("if (interrupted || !view || view === 'plex') return payload", MENU)
+        self.assertIn("if (interrupted || view === 'plex') return payload; if (!view) return {playing:false", MENU)
 
     def test_explicit_plex_destination_renders_identity_and_progress_from_payload(self):
         self.assertIn("const plexActive = view === 'plex' && nowPlaying?.playing === true", MENU)
-        self.assertIn("if (interrupted || !view || view === 'plex') return payload", MENU)
+        self.assertIn("if (interrupted || view === 'plex') return payload; if (!view) return {playing:false", MENU)
         self.assertIn("progressState = window.MarqueeNowPlayingProgress.reconcile(d, progressState", INDEX)
         self.assertIn("render(d);", INDEX)
         self.assertIn("const kioskPlaybackActive = LIVE_SURFACE && ATTENTION_DISPLAY === 'kiosk'", MENU)

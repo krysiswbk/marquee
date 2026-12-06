@@ -1,3 +1,9 @@
+# 2.15.16
+
+- Keep Home on its household dashboard during Plex playback; open playback details only from Now Playing.
+- Match Now Playing to the kiosk synthwave theme and put Gaming under More while Movies remains direct on Home.
+- Measure the active navigation label before compacting the rail, and retain hidden destinations when More opens.
+
 # 2.15.15
 
 - Use the Plex series overview, labeled as such, when an episode and its live session have no synopsis.

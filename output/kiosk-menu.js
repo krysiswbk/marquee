@@ -24,7 +24,7 @@
   // Weather is a first-class ambient destination. Keep urgent weather visible
   // ahead of lower-priority sports when the rail has to compact or overflow.
   const destinationPriority = { plex:100, weather:95, nhl:85, ufc:75, pfl:65,
-    calendar:55, tv:50, astronomy:45, gaming:40, music:35, movies:30,
+    calendar:55, tv:50, astronomy:45, movies:40, music:35, gaming:30,
     trailers:25, major_events:20 };
   let sections = Object.keys(destinations), contexts = [], browseContexts = [], health = {}, selected = '', offline = false;
   let visibleSections = new Set();
@@ -224,6 +224,13 @@
       primary.dataset.signature = primarySignature;
     }
     primary.querySelectorAll('a').forEach(a => a.hidden = false); more.hidden = false;
+    // Gaming lives in More on Home. Keep it direct while selected so the
+    // current destination remains visible and keyboard focus stays stable.
+    const gamingLink = primary.querySelector('[data-view="gaming"]');
+    if (gamingLink) gamingLink.hidden = view !== 'gaming';
+    // The active label expands on phones. Measure after marking it active so
+    // the overflow decision includes its real width.
+    updateCurrentDestination();
     const brand = rail.querySelector('.kiosk-brand');
     const railStyle = getComputedStyle(rail);
     const railGap = parseFloat(railStyle.columnGap) || 0;
@@ -262,7 +269,7 @@
       if (replacement && !replacement.hidden) replacement.focus({preventScroll: true});
     }
   }
-  function drawMenu() { const hiddenKeys = new Set([...overflow.querySelectorAll('[data-view]')].map(a => a.dataset.view)); overflow.innerHTML = allDestinations().filter(([key]) => hiddenKeys.has(key)).map(d => link(d, offline ? 'Connection unavailable' : `${items(d[0]).length} current item${items(d[0]).length === 1 ? '' : 's'}`)).join(''); updateCurrentDestination(); }
+  function drawMenu() { const hiddenKeys = new Set([...overflow.querySelectorAll('[data-view]'), ...primary.querySelectorAll('a[hidden]')].map(a => a.dataset.view)); overflow.innerHTML = allDestinations().filter(([key]) => hiddenKeys.has(key)).map(d => link(d, offline ? 'Connection unavailable' : `${items(d[0]).length} current item${items(d[0]).length === 1 ? '' : 's'}`)).join(''); updateCurrentDestination(); }
   const sportViews = new Set(['nhl', 'ufc', 'pfl']);
   const mediaViews = new Set(['tv', 'movies', 'trailers', 'gaming', 'music', 'major_events']);
   const categoryFor = key => sportViews.has(key) ? 'sports' : key === 'calendar' ? 'agenda' : key === 'astronomy' ? 'sky' : mediaViews.has(key) ? 'media' : 'generic';
@@ -603,8 +610,7 @@
     const resourceNotice = offline ? ' · Sources unavailable' : failedResources ? ` · ${failedResources} source${failedResources === 1 ? '' : 's'} delayed` : '';
     const valid = sections.includes(view), list = valid ? items(view) : [];
     document.body.dataset.kioskView = view;
-    if (view === 'plex') document.documentElement.dataset.kioskTheme = 'plex';
-    else document.documentElement.dataset.kioskTheme = 'synthwave';
+    document.documentElement.dataset.kioskTheme = 'synthwave';
     const lifecyclePreview = valid ? destinationLifecycle(view, list) : null;
     // The media and weather surfaces can return before the shared panel render.
     // The rail must still describe the destination that owns the visible view.
@@ -624,7 +630,7 @@
     if (!xboxActive) nowPlayingPlatform = 'plex';
     else if (nowPlaying?.playing !== true) nowPlayingPlatform = 'xbox';
     const plexActive = view === 'plex' && nowPlaying?.playing === true && nowPlayingPlatform !== 'xbox';
-    const kioskPlaybackActive = LIVE_SURFACE && ATTENTION_DISPLAY === 'kiosk' && nowPlaying?.playing === true && nowPlayingPlatform !== 'xbox';
+    const kioskPlaybackActive = LIVE_SURFACE && ATTENTION_DISPLAY === 'kiosk' && plexActive;
     document.body.classList.toggle('kiosk-now-playing', plexActive);
     document.body.classList.toggle('kiosk-playback-active', kioskPlaybackActive);
     panel.classList.toggle('now-playing-surface', view === 'plex');
@@ -773,7 +779,7 @@
     else if (key) more.focus();
     else primary.querySelector('[data-view=""]')?.focus();
   }
-  function change(key, restoreFocus = true) { key = canonicalView(key); view = key; selected = ''; calendarMode = ''; sportsMode = ''; sportsPage = 1; sportsFocusHeadingPending = false; sportsFocusDisclosurePending = false; sportsFocusControlPending = ''; calendarFocusDisclosurePending = false; history.pushState({marqueeDestination: Boolean(key)}, '', href(key)); closeMenu(false); drawNavigation(); drawMenu(); drawPanel(); if (restoreFocus) { focusNavigation(key); setTimeout(() => focusNavigation(key), 0); } window.dispatchEvent(new Event('marquee-navigation')); }
+  function change(key, restoreFocus = true) { key = canonicalView(key); initialDirectFocusPending = false; view = key; selected = ''; calendarMode = ''; sportsMode = ''; sportsPage = 1; sportsFocusHeadingPending = false; sportsFocusDisclosurePending = false; sportsFocusControlPending = ''; calendarFocusDisclosurePending = false; history.pushState({marqueeDestination: Boolean(key)}, '', href(key)); closeMenu(false); drawNavigation(); drawMenu(); drawPanel(); if (restoreFocus) { focusNavigation(key); setTimeout(() => focusNavigation(key), 0); } window.dispatchEvent(new Event('marquee-navigation')); }
   function openCalendarAgenda() { if (view !== 'calendar' || !items('calendar').length) return; calendarMode = 'all'; calendarFocusHeadingPending = true; calendarFocusDisclosurePending = false; history.pushState({marqueeCalendarAgenda: true}, '', href('calendar', true)); drawPanel(); }
   function closeCalendarAgenda() {
     if (!calendarMode) return;
@@ -828,7 +834,7 @@
   window.addEventListener('popstate', () => { const overlayOwnsFocus = historyFocusOwned; historyFocusOwned = false; const wasCalendarDetail = view === 'calendar' && calendarMode === 'all'; const wasSportsDetail = ['ufc', 'pfl'].includes(view) && sportsMode === 'all'; const next = new URLSearchParams(location.search); const nextView = canonicalView(next.get('view') || ''); const activityHash = location.hash === '#activity'; view = nextView; calendarMode = view === 'calendar' && next.get('mode') === 'all' ? 'all' : ''; sportsMode = ['ufc', 'pfl'].includes(view) && next.get('mode') === 'all' ? 'all' : ''; if (wasCalendarDetail && view === 'calendar' && !calendarMode) calendarFocusDisclosurePending = true; if (!(view === 'calendar' && !calendarMode)) calendarFocusDisclosurePending = false; if (wasSportsDetail && !sportsMode && ['ufc', 'pfl'].includes(view)) sportsFocusDisclosurePending = true; sportsFocusHeadingPending = Boolean(sportsMode); sportsPage = Math.max(1, Number.parseInt(next.get('page') || '1', 10) || 1); calendarFocusHeadingPending = Boolean(calendarMode || sportsMode); selected = ''; drawNavigation(false); drawMenu(); drawPanel(); if (!overlayOwnsFocus && !calendarMode && !sportsMode && !activityHash) { if (view !== 'calendar' && !(['ufc', 'pfl'].includes(view))) focusNavigation(view); } window.dispatchEvent(new Event('marquee-navigation')); historyFocusDestination = overlayOwnsFocus || view === 'calendar' || sportsMode || activityHash || (['ufc', 'pfl'].includes(view) && !sportsMode) ? null : view; if (['ufc', 'pfl'].includes(view) && !sportsMode && wasSportsDetail) setTimeout(() => panel.querySelector('[data-sports-disclosure]')?.focus({preventScroll: true}), 0); });
   window.addEventListener('pageshow', restoreHistoryDestinationFocus);
   window.addEventListener('marquee-surface-rendered', drawPanel);
-  window.MarqueeNavigation = { resolve(payload) { const wasPlaying = nowPlaying?.playing === true || nowPlaying?.xbox?.active === true; nowPlaying = payload || {playing:false, state:'idle', availability:'idle'}; const isPlaying = nowPlaying?.playing === true || nowPlaying?.xbox?.active === true; if (wasPlaying !== isPlaying) { updateVisibleSections(); if (!menu.open) { drawNavigation(); drawMenu(); } } const wasInterrupted = interrupted; interrupted = Boolean(payload?.attention || payload?.householdFocus); if (interrupted && !wasInterrupted && menu.open) closeMenu(false); drawPanel(); if (interrupted || !view || view === 'plex') return payload; const c = !offline && sections.includes(view) && items(view).find(item => item.id === selected); return c ? c.payload || {playing:true,type:'media_context',key:'browse:'+c.id,context:c} : {playing:false}; }, refresh };
+  window.MarqueeNavigation = { resolve(payload) { const wasPlaying = nowPlaying?.playing === true || nowPlaying?.xbox?.active === true; nowPlaying = payload || {playing:false, state:'idle', availability:'idle'}; const isPlaying = nowPlaying?.playing === true || nowPlaying?.xbox?.active === true; if (wasPlaying !== isPlaying) { updateVisibleSections(); if (!menu.open) { drawNavigation(); drawMenu(); } } const wasInterrupted = interrupted; interrupted = Boolean(payload?.attention || payload?.householdFocus); if (interrupted && !wasInterrupted && menu.open) closeMenu(false); drawPanel(); if (interrupted || view === 'plex') return payload; if (!view) return {playing:false, state:'idle', availability:'idle'}; const c = !offline && sections.includes(view) && items(view).find(item => item.id === selected); return c ? c.payload || {playing:true,type:'media_context',key:'browse:'+c.id,context:c} : {playing:false}; }, refresh };
   async function refresh(lifecycle = {}) {
     if (refreshInFlight) return;
     refreshInFlight = true;
