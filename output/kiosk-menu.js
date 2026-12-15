@@ -616,7 +616,7 @@
     // The rail must still describe the destination that owns the visible view.
     const setDestinationStatus = lifecycle => {
       status.textContent = interrupted ? 'Household attention' : view === 'household' ? 'Household'
-        : (view ? label(view) : 'Marquee · Auto') + (lifecycle?.state === 'partial' ? ' · PARTIAL'
+        : (view ? label(view) : 'HOME') + (lifecycle?.state === 'partial' ? ' · PARTIAL'
           : lifecycle?.state === 'disconnected' ? ' · OFFLINE' : resourceNotice);
     };
     setDestinationStatus(lifecyclePreview);

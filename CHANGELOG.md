@@ -1,3 +1,7 @@
+# 2.15.17
+
+- Center the idle clock in its clear display lane and remove repeated product branding from the household and weather screens.
+
 # 2.15.16
 
 - Keep Home on its household dashboard during Plex playback; open playback details only from Now Playing.

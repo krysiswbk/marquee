@@ -709,13 +709,13 @@
   body.live-editing [data-layout] { outline:none; }
   body.live-editing .screen-controls, body.live-editing nav { display:none !important; }
 </style>
-<link rel="stylesheet" href="/brain.css?v=2.15.16">
-<link rel="stylesheet" href="/screens.css?v=2.15.16">
-<link rel="stylesheet" href="/weather-channel.css?v=2.15.16">
+<link rel="stylesheet" href="/brain.css?v=2.15.17">
+<link rel="stylesheet" href="/screens.css?v=2.15.17">
+<link rel="stylesheet" href="/weather-channel.css?v=2.15.17">
 <link rel="stylesheet" href="/scene-themes.css?v=2.9.7">
-<link rel="stylesheet" href="/sky-ambient.css?v=2.15.16">
-<link rel="stylesheet" href="/cast-weather-house.css?v=2.15.16">
-<link rel="stylesheet" href="/cast-media-sports.css?v=2.15.16">
+<link rel="stylesheet" href="/sky-ambient.css?v=2.15.17">
+<link rel="stylesheet" href="/cast-weather-house.css?v=2.15.17">
+<link rel="stylesheet" href="/cast-media-sports.css?v=2.15.17">
 <body data-template="spotlight">
 <img class="bg" id="bg" alt="">
 <img class="fa" id="fa1" alt=""><img class="fa" id="fa2" alt="">
@@ -725,7 +725,7 @@
 <canvas class="wx-canvas" id="wxcanvas" aria-hidden="true"></canvas>
 <div class="stage hidden" id="stage" tabindex="-1">
   <section class="weather-card" id="weather-card">
-    <header class="weather-head"><span class="weather-source">Marquee Weather / Local conditions</span><time class="weather-clock" id="weather-clock"></time></header>
+    <header class="weather-head"><span class="weather-source">Local conditions</span><time class="weather-clock" id="weather-clock"></time></header>
     <aside id="weather-lifecycle" hidden aria-live="polite"></aside>
     <img class="weather-radar" id="weather-radar" alt="Weather radar centered on home">
     <div class="weather-copy"><h1 class="weather-title" id="weather-title"></h1><div class="weather-subtitle" id="weather-subtitle"></div><div class="weather-body" id="weather-body"></div><div class="weather-stats" id="weather-stats"></div></div>
@@ -816,14 +816,14 @@
 <time class="cast-clock-overlay" id="cast-clock-overlay"></time>
 <div class="idle-screen"><div class="idle-house"><div class="idle-kicker" id="idle-kicker">Home</div><div class="idle-greeting" id="idle-greeting"></div><div class="idle-state" id="idle-state" hidden></div><div class="idle-note" id="idle-note" hidden></div><time class="idle-clock" id="idle-clock"></time><div class="idle-date" id="idle-date"></div><div class="idle-weather" id="idle-weather" aria-label="Current weather"><div class="idle-weather-primary"><span class="idle-weather-icon" id="idle-weather-icon" aria-hidden="true"></span><strong id="idle-weather-temp"></strong><span id="idle-weather-condition"></span></div><div class="idle-weather-secondary"><span id="idle-weather-feels"></span><span id="idle-weather-range"></span><span id="idle-weather-rain"></span></div><div class="idle-weather-status" id="idle-weather-status"></div></div><div class="cast-house-status" id="cast-house-status" aria-label="Current house status" hidden></div></div><section class="home-outlook" id="home-outlook" aria-label="Weather outlook" hidden><div class="home-outlook-head"><span id="home-outlook-label">NEXT HOURS</span><span id="home-outlook-summary"></span></div><div class="home-outlook-hours" id="home-outlook-hours"></div><div class="home-outlook-days" id="home-outlook-days"></div><div class="home-outlook-next" id="home-outlook-next" hidden></div></section></div>
 <div class="ambient-veil" aria-hidden="true"></div>
-<script src="/lifecycle.js?v=2.15.16"></script>
-<script src="/state-contract.js?v=2.15.16"></script>
-<script src="/weather-channel.js?v=2.15.16"></script>
-<script src="/sky-ambient.js?v=2.15.16"></script>
-<script src="/weather-summary.js?v=2.15.16"></script>
-<script src="/now-playing-progress.js?v=2.15.16"></script>
-<script src="/brain.js?v=2.15.16"></script>
-<script src="/cast-house-status.js?v=2.15.16"></script>
+<script src="/lifecycle.js?v=2.15.17"></script>
+<script src="/state-contract.js?v=2.15.17"></script>
+<script src="/weather-channel.js?v=2.15.17"></script>
+<script src="/sky-ambient.js?v=2.15.17"></script>
+<script src="/weather-summary.js?v=2.15.17"></script>
+<script src="/now-playing-progress.js?v=2.15.17"></script>
+<script src="/brain.js?v=2.15.17"></script>
+<script src="/cast-house-status.js?v=2.15.17"></script>
 <script>
 
   const $ = id => document.getElementById(id);
@@ -2803,7 +2803,7 @@ ${chase.join('')}
       $('idle-note').hidden = !unavailable;
       $('idle-state').textContent = unavailable ? 'Media connection unavailable' : '';
       $('idle-note').textContent = unavailable
-        ? 'Marquee is showing Home until the media server is reachable again.' : '';
+        ? 'Home is showing until the media server is reachable again.' : '';
       paint(); window.dispatchEvent(new Event('marquee-surface-rendered')); return;
     }
     document.body.classList.remove('unavailable');
@@ -2968,5 +2968,5 @@ ${chase.join('')}
   window.MarqueeLifecycle.register('surface-animation', {interval: 1000, refresh: () => paint()});
 </script>
 
-<script src="/kiosk-menu.js?v=2.15.16"></script>
-<script src="/kiosk-update.js?v=2.15.16"></script>
+<script src="/kiosk-menu.js?v=2.15.17"></script>
+<script src="/kiosk-update.js?v=2.15.17"></script>

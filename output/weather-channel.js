@@ -9,7 +9,7 @@
   function icon(kind){let art=kind==='sun'?sun:kind==='night'?'<path class="wx-moon" d="M43 6a25 25 0 1 0 15 40A26 26 0 0 1 43 6Z" fill="#dee9ff"/>':kind==='partly'?`<g transform="translate(12,-6) scale(.8)">${sun}</g>${cloud}`:cloud;if(['rain','storm'].includes(kind))art+='<path class="wx-rain" d="m21 51-4 8m18-8-4 8m18-8-4 8" stroke="#6dd9ff" stroke-width="3"/>';if(kind==='snow')art+='<g class="wx-snow" fill="#fff"><circle cx="20" cy="55" r="2"/><circle cx="34" cy="55" r="2"/><circle cx="48" cy="55" r="2"/></g>';if(kind==='storm')art+='<path class="wx-bolt" d="m35 34-9 16h8l-5 12 18-20h-9l5-8Z" fill="#ffe36e"/>';if(kind==='fog')art+='<g class="wx-fog" stroke="#b8c7df" stroke-width="3"><path d="M10 51h42M17 58h30"/></g>';if(kind==='unknown')art='<text x="32" y="45" font-size="40" text-anchor="middle" fill="#b8c7df">?</text>';return `<svg class="wx-icon" data-kind="${kind}" viewBox="0 0 64 64" aria-hidden="true">${art}</svg>`}
 
   card.classList.add('wx-broadcast');
-  card.querySelector('.weather-source').innerHTML='<b>M/</b> MARQUEE <span>WEATHER</span>';
+  card.querySelector('.weather-source').textContent='LOCAL CONDITIONS';
   const heading=document.createElement('header');heading.className='wx-heading';
   heading.innerHTML='<div><p>YOUR LOCAL WEATHER</p><h1 id="wx-segment-title" tabindex="-1">Current conditions</h1><small id="wx-retained-context"></small></div><span id="wx-data-status"></span>';
   const main=document.createElement('div');main.className='wx-main';

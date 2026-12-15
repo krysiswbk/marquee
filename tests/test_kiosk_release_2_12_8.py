@@ -27,8 +27,8 @@ def test_kiosk_launch_uses_ha_recovery_automation():
     assert SOURCES.count('entity_id="input_button.marquee_show_kiosk_overlay"') == 2
     assert "--popup-min-height:100dvh" in POPUP_STYLE
     content = popup_content("http://marquee/kiosk?v=release")
-    assert '<iframe title="Marquee" src="about:blank"' in content
+    assert '<iframe title="Household display" src="about:blank"' in content
     assert "Date.now()" in content
     assert "open=" in content
-    assert 'aria-label="Close Marquee"' in content
+    assert 'aria-label="Close display"' in content
     assert "window.browser_mod.closePopup({tag:'marquee'})" in content

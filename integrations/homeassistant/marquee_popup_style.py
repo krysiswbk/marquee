@@ -19,11 +19,11 @@ def popup_content(url: str) -> str:
         f"this.src={json.dumps(url + ('&' if '?' in url else '?') + 'open=')}+Date.now()}}"
     )
     return (
-        '<iframe title="Marquee" src="about:blank" '
+        '<iframe title="Household display" src="about:blank" '
         f'onload="{escape(onload, quote=True)}" '
         'style="display:block;position:fixed;inset:0;width:100vw;'
         'height:100dvh;border:0;z-index:1"></iframe>'
-        '<button type="button" aria-label="Close Marquee" title="Close Marquee" '
+        '<button type="button" aria-label="Close display" title="Close display" '
         'style="position:fixed;top:10px;right:10px;width:56px;height:56px;'
         'border:0;border-radius:50%;background:rgba(0,0,0,.78);'
         'color:#fff;font-size:32px;z-index:1000" '
