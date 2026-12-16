@@ -2,6 +2,7 @@
 import re
 import threading
 from datetime import datetime, timedelta, timezone
+from .cast_ambient import gaming_agenda
 
 
 PLACEHOLDER = re.compile(r"^(?:tba|tbd|unknown|untitled|to be (?:announced|determined))$", re.I)
@@ -196,6 +197,16 @@ class ContextArbiter:
             eligible = [(item, order) for item, order in eligible
                         if item.get("castTakeover") is True or
                         int(item.get("priority", 0)) >= 95]
+        if display == "hubs" and ambient and not plex:
+            gaming = [(item, order) for item, order in eligible
+                      if (item.get("source") or item.get("provider")) == "gaming"
+                      and item.get("castTakeover") is not True
+                      and int(item.get("priority", 0)) < 95]
+            agenda = gaming_agenda([item for item, _ in gaming])
+            if agenda:
+                gaming_ids = {id(item) for item, _ in gaming}
+                eligible = [(item, order) for item, order in eligible if id(item) not in gaming_ids]
+                eligible.append((agenda, min(order for _, order in gaming)))
         if plex:
             eligible.append(({"id": "plex:now", "priority": 70,
                               "payload": plex}, len(values)))

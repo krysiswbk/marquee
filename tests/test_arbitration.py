@@ -225,6 +225,29 @@ class ArbitrationTests(unittest.TestCase):
             [ordinary], [], plex=plex, display="hubs", now=NOW, ambient=True)
         self.assertEqual(winner["payload"], plex)
 
+    def test_cast_gaming_releases_share_one_rotation_slot(self):
+        games = [
+            {"id": "gaming:ps", "source": "gaming", "type": "gaming", "subtype": "game_release",
+             "title": "PS release", "subtitle": "Tomorrow", "starts": "2099-01-02T00:00:00+00:00",
+             "priority": 45, "targets": ["kiosk"]},
+            {"id": "gaming:xbox", "source": "gaming", "type": "gaming", "subtype": "game_release",
+             "title": "Xbox release", "subtitle": "Today", "starts": "2099-01-01T00:00:00+00:00",
+             "priority": 45, "targets": ["kiosk"]},
+        ]
+        weather = {"id": "weather", "source": "weather", "type": "weather",
+                   "title": "Weather", "priority": 30, "targets": ["kiosk"]}
+        arbiter = ContextArbiter(rotation_seconds=20, minimum_context_seconds=0,
+                                 cast_ambient_interval_seconds=600, cast_ambient_duration_seconds=600)
+        epoch = datetime.fromtimestamp(600, timezone.utc)
+        winners = [arbiter.select([], games + [weather], display="hubs", ambient=True,
+                                  now=epoch + timedelta(seconds=20 * n)) for n in range(4)]
+        self.assertEqual([item["id"] for item in winners],
+                         ["gaming:ambient-agenda", "weather"] * 2)
+        self.assertEqual(winners[0]["title"], "Xbox release")
+        self.assertEqual(winners[0]["rows"], [{"title": "PS release", "when": "Tomorrow"}])
+        kiosk = arbiter.select([], games, display="kiosk", now=epoch)
+        self.assertIn(kiosk["id"], {"gaming:ps", "gaming:xbox"})
+
     def test_manual_screen_test_pins_kiosk(self):
         forced = {"id": "screen-test:live", "priority": 100,
                   "targets": ["kiosk"]}
