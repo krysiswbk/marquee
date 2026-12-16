@@ -84,5 +84,5 @@ def build(store: dict[str, Signal], house: dict[str, Any], events: Iterable[dict
                                ("living_room_occupied", "bedroom_occupied", "nursery_motion",
                                 "laundry_vibration")},
             "climate": {key: house.get(key) for key in
-                        ("house_temperature", "house_humidity", "nursery_temperature")},
+                        ("house_temperature", "house_humidity", "nursery_temperature", "garage_temperature", "garage_humidity")},
             "lock": next((s.state for s in signals if s.category == "door_lock" and s.expires_at > now), None)}

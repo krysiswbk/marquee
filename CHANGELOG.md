@@ -1,3 +1,7 @@
+# 2.15.19
+
+- Show year-round garage temperature and humidity from the Broadlink sensors on Home.
+
 # 2.15.18
 
 - Remove named household presence from the kiosk Home headline, facts and update bar.

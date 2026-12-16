@@ -14,6 +14,10 @@ BINDINGS = {
     "nursery_motion": "binary_sensor.nursery_motion_sensor_motion",
     "laundry_vibration": "binary_sensor.laundry_vibration_sensor_vibration",
 }
+NUMERIC_BINDINGS = {
+    "garage_temperature": "sensor.broadlink_temperature",
+    "garage_humidity": "sensor.broadlink_humidity",
+}
 
 
 def reconciled(config):
@@ -21,6 +25,8 @@ def reconciled(config):
     contexts = dict(result["context_bindings"])
     for name, entity in BINDINGS.items():
         contexts[name] = {"entity_id": entity, "values": {"on": True, "off": False}}
+    for name, entity in NUMERIC_BINDINGS.items():
+        contexts[name] = {"entity_id": entity}
     result["context_bindings"] = contexts
     return result
 
@@ -46,7 +52,7 @@ def main():
             if not json.load(response).get("ok"):
                 raise RuntimeError("Marquee rejected attention configuration")
         manifest = read_json(base + "/api/attention/bindings")
-        if not set(BINDINGS.values()).issubset(manifest["entities"]):
+        if not set([*BINDINGS.values(), *NUMERIC_BINDINGS.values()]).issubset(manifest["entities"]):
             raise RuntimeError("Room and laundry sensors missing from HA bridge allowlist")
     print(json.dumps({"changed": changed, "applied": args.apply and changed,
                       "entities": list(BINDINGS.values())}))
