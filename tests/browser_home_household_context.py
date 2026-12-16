@@ -104,23 +104,23 @@ with sync_playwright() as playwright:
                     assert "occupied" not in page.locator("#brain-summary").inner_text()
                 else:
                     if kind == "quiet":
-                        assert "alex is home" in page.locator("#brain-headline").inner_text().lower()
+                        assert page.locator("#brain-headline").inner_text() == "Home"
                         assert "Living room occupied" in page.locator("#brain-summary").inner_text()
                         assert "Laundry vibration detected" in page.locator("#brain-summary").inner_text()
                     if kind == "people":
-                        assert "Alex home" in state.inner_text()
+                        assert "Alex home" not in state.inner_text()
                         assert "Front door locked" in state.inner_text()
                         assert "Living room occupied" in page.locator("#brain-dock-copy").inner_text()
                     else:
                         if kind == "alert" and width >= 1100 and height >= 850:
-                            assert "Alex home" in state.inner_text()
+                            assert "Alex home" not in state.inner_text()
                             assert "Inside 23°C" in state.inner_text()
                             assert "Humidity 40%" in state.inner_text()
                             assert state.locator("li").last.evaluate("el => el.getBoundingClientRect().bottom <= document.querySelector('#brain-house').getBoundingClientRect().bottom + 1")
                         elif kind in ("alert", "multiple_openings") or (kind == "activity" and height <= 750):
                             assert not state.is_visible()
                         else:
-                            assert "Alex home" in state.inner_text()
+                            assert "Alex home" not in state.inner_text()
                             assert "Someone sleeping" in state.inner_text()
                             assert "Guests expected" in state.inner_text()
                             assert "Garage occupied" in state.inner_text()
@@ -130,7 +130,7 @@ with sync_playwright() as playwright:
                         assert "Nursery 23°C" in state.inner_text()
                         if width >= 1280 and kind in ("quiet", "activity"):
                             assert state.locator("li").last.evaluate("el => el.getBoundingClientRect().bottom <= document.querySelector('#brain-house').getBoundingClientRect().bottom + 1")
-                    assert "Jamie · Away" in page.locator("#brain-people").inner_text()
+                    assert page.locator("#brain-people").count() == 0
                     assert "front door" in page.locator("#brain-house").inner_text().lower()
                     if kind in ("alert", "multiple_openings"):
                         assert "front door open" in page.locator("#brain-headline").inner_text().lower()
@@ -263,7 +263,7 @@ with sync_playwright() as playwright:
     unknown_people.route("**/*", route_unknown_people)
     unknown_people.goto("http://marquee.test/kiosk", wait_until="domcontentloaded")
     unknown_people.locator("#brain-house[data-state=ready]").wait_for()
-    assert "Alex · Unknown" in unknown_people.locator("#brain-people").inner_text()
+    assert unknown_people.locator("#brain-people").count() == 0
     assert "Alex home" not in unknown_people.locator("#brain-household-state").inner_text()
     assert not errors, errors
     unknown_people.close()

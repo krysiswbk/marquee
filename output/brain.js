@@ -14,7 +14,7 @@
   document.body.append(shell);
   if (q.get('wired') === '1') shell.querySelector('#brain-agenda-link').href = '/kiosk?wired=1&view=calendar&mode=all';
   const weatherLink=document.createElement('a');weatherLink.className='brain-weather-link';weatherLink.href=q.get('view')==='weather'?'/live':'/live?view=weather';weatherLink.textContent=q.get('view')==='weather'?'← HOUSEHOLD DESK':'LOCAL WEATHER ↗';document.body.append(weatherLink);
-  const dock=document.createElement('aside');dock.className='brain-dock';dock.setAttribute('aria-label','Household updates');dock.innerHTML='<span class="brain-dock-copy" id="brain-dock-copy">Connecting to the house…</span><div class="brain-dock-people" id="brain-people"></div>';document.body.append(dock);
+  const dock=document.createElement('aside');dock.className='brain-dock';dock.setAttribute('aria-label','Household updates');dock.innerHTML='<span class="brain-dock-copy" id="brain-dock-copy">Connecting to the house…</span>';document.body.append(dock);
   // When Home Assistant embeds the kiosk in a fullscreen popup, its own
   // dismiss control can sit behind the iframe. Provide an exit in the feed.
   const parentUrl=document.referrer || window.location.ancestorOrigins?.[0] || '';
@@ -106,10 +106,7 @@
     set('brain-house-label',!fresh?'SIGNAL LOST':serious||deviceHealth.length?'NEEDS ATTENTION':primary?'HOUSE IN MOTION':'LIVE AT HOME');
     set('brain-symbol',!fresh?'?':serious||deviceHealth.length?'!':primary?'↗':'⌂');
     const duration=primary?Math.max(primary.duration||0,now-primary.since):0;
-    const people=Array.isArray(state.people)?state.people.filter(p=>p&&p.name):[];
-    const peopleHome=fresh?people.filter(p=>String(p.state||'').toLowerCase()==='home').map(p=>p.name):[];
-    const homeHeadline=peopleHome.length===1?`${peopleHome[0]} is home.`:peopleHome.length===2?`${peopleHome.join(' and ')} are home.`:'Home';
-    set('brain-headline',!fresh?'The house feed went quiet.':primary?`${primary.name} ${primary.state}.`:serious?serious.title:deviceHealth.length?'Nursery devices are offline.':event&&now-event.at<120?event.title:homeHeadline);
+    set('brain-headline',!fresh?'The house feed went quiet.':primary?`${primary.name} ${primary.state}.`:serious?serious.title:deviceHealth.length?'Nursery devices are offline.':event&&now-event.at<120?event.title:'Home');
     let summary=!fresh?'Live states are unavailable. The last report is not a current all-clear.':primary?`${duration<60?`Just observed ${primary.state}.`:`Observed ${primary.state} for ${elapsed(duration)}.`} ${serious?'Worth checking before you settle in.':state.weather_state&&/rain|snow/.test(state.weather_state)?'Wet weather outside — worth a look.':''}`:serious?serious.summary:state.lock==='locked'?'Front door locked.':state.lock==='unlocked'?'Front door unlocked.':'';
     if(deviceHealth.length)summary='Device status needs attention.';
     const activity=fresh?(state.house_activity||{}):{};
@@ -127,7 +124,6 @@
     // appear to certify a lock, person or mode as current.
     const facts=[];
     if(fresh){
-      if(peopleHome.length)facts.push(`${peopleHome.join(', ')} home`);
       if(state.lock==='locked')facts.push('Front door locked');
       if(state.sleeping)facts.push('Someone sleeping');
       if(state.guests)facts.push('Guests expected');
@@ -188,7 +184,6 @@
     if(!fresh){
       $('brain-agenda-list').innerHTML='<p class="brain-empty">Calendar context unavailable while the house feed is offline.</p>';
     }
-    $('brain-people').innerHTML=people.map(p=>{const personState=fresh?String(p.state||'Unknown'):'Unknown';return `<span class="brain-person" data-home="${personState.toLowerCase()==='home'}">${esc(p.name)} · ${esc(personState)}</span>`}).join('');
     let feed=[];
     let pinnedFeed=null;
     if(!fresh)feed=[feedEntry('Household connection lost · Current door and lock states are unknown','Household connection lost · Current states unavailable')];

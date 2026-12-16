@@ -1,3 +1,7 @@
+# 2.15.18
+
+- Remove named household presence from the kiosk Home headline, facts and update bar.
+
 # 2.15.17
 
 - Center the idle clock in its clear display lane and remove repeated product branding from the household and weather screens.
