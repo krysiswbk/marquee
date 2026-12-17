@@ -6,7 +6,7 @@
   const castReceiver = ['hubs', 'garage'].includes(q.get('display'));
   document.body.classList.add('brain-live');
   const shell = document.createElement('section'); shell.className='brain-shell';shell.setAttribute('aria-label','Household desk');
-  shell.innerHTML=`<header class="brain-mast"><div class="brain-connection" id="brain-connection">CONNECTING</div><div class="brain-garage-climate" id="brain-garage-climate" aria-label="Garage server environment">Garage · Connecting</div></header>
+  shell.innerHTML=`<header class="brain-mast"><div class="brain-connection" id="brain-connection">CONNECTING</div></header>
   <section class="brain-panel" id="brain-house"><div class="brain-eyebrow"><span>Right now</span><b id="brain-house-label">THE HOUSE</b></div><div class="brain-lead"><div><h1 class="brain-headline" id="brain-headline" data-history-focus-owner tabindex="-1">Listening to the house.</h1><div class="brain-summary" id="brain-summary">Waiting for a fresh household snapshot.</div></div><div class="brain-orbit" id="brain-symbol" aria-hidden="true">⌂</div></div><ul class="brain-household-state" id="brain-household-state" aria-label="Current household state" hidden></ul><div class="brain-openings" id="brain-openings"></div><div id="brain-device-health" class="brain-summary" role="status" hidden></div><button class="brain-ack" id="brain-ack" hidden>Got it · keep monitoring</button><button type="button" class="brain-retry" id="brain-retry" hidden>Try again</button></section>
   <section class="brain-panel" id="brain-activity"><div class="brain-eyebrow"><span>Just happened</span><b>LAST 15 MIN</b></div><div id="brain-events"></div></section>
   <section class="brain-panel" id="brain-agenda" data-agenda-state="loading"><div class="brain-eyebrow"><span>Coming up</span><b>↗</b></div><div class="brain-agenda-list" id="brain-agenda-list"><p class="brain-empty">Calendar is loading.</p></div><a class="brain-agenda-more" id="brain-agenda-link" href="/kiosk?view=calendar&mode=all" hidden>View full Calendar</a></section>
@@ -85,7 +85,10 @@
     if(!state)return;
     const now=Date.now()/1000, fresh=state.fresh&&now-received<45;
     const garageReading=(value,min,max)=>fresh&&value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value))&&Number(value)>=min&&Number(value)<=max?`${Math.round(Number(value))}${max===100?'%':'°C'}`:'—';
-    set('brain-garage-climate',`Garage · ${garageReading(state.climate?.garage_temperature,-40,70)} · ${garageReading(state.climate?.garage_humidity,0,100)} RH`);
+    const garageText = `Garage · ${garageReading(state.climate?.garage_temperature,-40,70)} · ${garageReading(state.climate?.garage_humidity,0,100)} RH`;
+    const garageRail = $('kiosk-garage-climate');
+    if (garageRail) garageRail.textContent = garageText;
+    window.MarqueeBrainGarage = garageText;
     const opening=fresh?(state.openings||[]):[], events=fresh?(state.events||[]).filter(e=>e.expires>now):[];
     const alerts=fresh?(state.alerts||[]):[];
     const serious=alerts.find(a=>['CRITICAL','IMPORTANT','ACTIONABLE'].includes(a.urgency));

@@ -102,6 +102,12 @@
   const rail = document.createElement('div'); rail.className = 'screen-controls kiosk-rail';
   rail.setAttribute('data-kiosk-navigation', 'true');
   rail.innerHTML = '<span class="kiosk-brand" role="status" aria-live="polite">Marquee</span><nav class="kiosk-primary" aria-label="Marquee destinations"></nav><button class="kiosk-more" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="kiosk-icon" aria-hidden="true">' + moreIcon + '</span><span class="kiosk-label">More</span></button>';
+  const garage = document.createElement('span');
+  garage.id = 'kiosk-garage-climate';
+  garage.className = 'kiosk-garage-climate';
+  garage.setAttribute('aria-label', 'Garage server environment');
+  garage.textContent = window.MarqueeBrainGarage || 'Garage · Connecting';
+  rail.insertBefore(garage, rail.querySelector('.kiosk-more'));
   document.body.append(rail);
   const primary = rail.querySelector('.kiosk-primary'), more = rail.querySelector('.kiosk-more'), status = rail.querySelector('[role=status]');
   const menu = document.createElement('dialog'); menu.className = 'kiosk-menu'; menu.setAttribute('aria-labelledby', 'kiosk-menu-title');
@@ -237,7 +243,7 @@
     const primaryGap = parseFloat(getComputedStyle(primary).columnGap) || 0;
     const available = () => Math.max(0, rail.clientWidth - (parseFloat(railStyle.paddingLeft) || 0)
       - (parseFloat(railStyle.paddingRight) || 0) - brand.getBoundingClientRect().width
-      - more.getBoundingClientRect().width - (railGap * 2));
+      - more.getBoundingClientRect().width - garage.getBoundingClientRect().width - (railGap * 3));
     const visibleWidth = () => [...primary.children].filter(a => !a.hidden).reduce((sum, a) => sum + a.offsetWidth, 0) + Math.max(0, primary.querySelectorAll(':scope > a:not([hidden])').length - 1) * primaryGap;
     // Home and the current destination must remain direct, even when the
     // current destination would otherwise be the next item sent to More.

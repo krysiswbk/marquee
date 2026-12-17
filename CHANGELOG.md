@@ -1,3 +1,7 @@
+# 2.15.20
+
+- Keep garage temperature and humidity visible in the shared kiosk navigation across destinations.
+
 # 2.15.19
 
 - Show year-round garage temperature and humidity from the Broadlink sensors on Home.

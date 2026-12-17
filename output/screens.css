@@ -999,3 +999,7 @@ body.brain-live:not(.kiosk-xbox-now-playing) .kiosk-section.now-playing-surface 
  body.brain-live .kiosk-broadcast-layout .kiosk-sport-context{padding-top:14px}
  body.brain-live .kiosk-section[data-section=ufc]{padding-bottom:36px!important}
 }
+
+/* Garage readings stay in the shared rail on every kiosk destination. */
+.kiosk-garage-climate{flex:0 0 auto;white-space:nowrap;font:600 clamp(12px,1.1vw,18px) system-ui,sans-serif;letter-spacing:0;color:inherit}
+@media(max-width:700px){body.browser-controls .kiosk-rail{gap:4px}.kiosk-garage-climate{font-size:11px}}
