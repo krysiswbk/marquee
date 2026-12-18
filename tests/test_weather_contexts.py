@@ -1,8 +1,10 @@
-from datetime import datetime, timezone
+import time
 import unittest
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
+from cast.marquee.providers.provider import atomic_json
 from cast.marquee.providers.weather import WeatherProvider
-
 
 NOW = datetime(2026, 9, 9, 16, tzinfo=timezone.utc)
 
@@ -71,6 +73,54 @@ class BroadcastWeatherTests(unittest.TestCase):
         value = self.provider().contexts(payload, NOW)[0].raw["weather"]
         self.assertIsNone(value["hours"][0]["temp"])
         self.assertIsNone(value["days"][0]["high"])
+
+
+def test_today_keeps_last_valid_ha_forecast_high_when_new_forecast_omits_it(tmp_path):
+    provider = WeatherProvider({"timezone": "America/Toronto"}, str(tmp_path))
+    now = datetime.now(ZoneInfo("America/Toronto"))
+    today = now.date().isoformat()
+    tomorrow = (now.date() + timedelta(days=1)).isoformat()
+    atomic_json(provider.cache_path, {"at": time.time(), "payload": {"forecast": {
+        "daily": {"time": [today, tomorrow], "temperature_2m_max": [4, 1]}}}})
+    forecast = {"daily": {"time": [today, tomorrow],
+                          "temperature_2m_max": [None, 2],
+                          "temperature_2m_min": [-5, -2]}}
+
+    provider._retain_today_high(forecast)
+    days = provider.weather_brief({"forecast": forecast}, now)["days"]
+
+    assert days[0]["high"] == 4
+    assert days[0]["high_retained"] is True
+    assert days[1]["high"] == 2
+    assert days[1]["high_retained"] is False
+
+
+def test_today_high_remains_unknown_without_a_same_day_cached_forecast(tmp_path):
+    provider = WeatherProvider({"timezone": "America/Toronto"}, str(tmp_path))
+    now = datetime.now(ZoneInfo("America/Toronto"))
+    today = now.date().isoformat()
+    yesterday = (now.date() - timedelta(days=1)).isoformat()
+    atomic_json(provider.cache_path, {"at": time.time(), "payload": {"forecast": {
+        "daily": {"time": [yesterday], "temperature_2m_max": [9]}}}})
+    forecast = {"daily": {"time": [today], "temperature_2m_max": [None]}}
+
+    provider._retain_today_high(forecast)
+
+    assert forecast["daily"]["temperature_2m_max"] == [None]
+
+
+def test_five_day_view_uses_complete_later_days_when_today_high_is_unknown(tmp_path):
+    provider = WeatherProvider({"timezone": "America/Toronto"}, str(tmp_path))
+    now = datetime.now(ZoneInfo("America/Toronto"))
+    dates = [(now.date() + timedelta(days=offset)).isoformat() for offset in range(6)]
+    forecast = {"forecast": {"daily": {"time": dates,
+                "temperature_2m_max": [None, 1, 2, 3, 4, 5]}}}
+
+    days = provider.weather_brief(forecast, now)["days"]
+
+    assert len(days) == 5
+    assert days[0]["date"] == dates[1]
+    assert days[-1]["date"] == dates[5]
 
 
 class BroadcastMetadataTests(unittest.TestCase):

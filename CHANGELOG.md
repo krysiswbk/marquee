@@ -1,3 +1,7 @@
+# 2.15.21
+
+- Retain today's last valid Environment Canada forecast high when the later daily feed omits it, and label the retained value on Weather. If no valid high was received before it disappeared, show the next five days instead.
+
 # 2.15.20
 
 - Keep garage temperature and humidity visible in the shared kiosk navigation across destinations.

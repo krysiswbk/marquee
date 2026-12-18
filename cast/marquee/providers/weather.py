@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import urllib.parse
@@ -38,6 +39,7 @@ class WeatherProvider(Provider):
             pass
         from .ha_weather import forecast_payload
         result = forecast_payload(observation, self.config.get("timezone", "America/Toronto"))
+        self._retain_today_high(result["forecast"])
         result["snapshot"] = snapshot
         # Existing HA warning entities remain authoritative too.
         features = []
@@ -50,6 +52,33 @@ class WeatherProvider(Provider):
                     features.append({"id": key, "properties": {"event": text, "severity": key}})
         result["alerts"] = {"features": features}
         return result
+
+    def _retain_today_high(self, forecast):
+        """Keep today's last valid HA forecast high after HA omits it later."""
+        zone = ZoneInfo(self.config.get("timezone", "America/Toronto"))
+        today = datetime.now(zone).date().isoformat()
+        daily = forecast.get("daily", {})
+        dates = daily.get("time", [])
+        if today not in dates:
+            return
+        index = dates.index(today)
+        highs = daily.get("temperature_2m_max", [])
+        if index >= len(highs) or highs[index] is not None:
+            return
+        try:
+            with open(self.cache_path) as handle:
+                cached = json.load(handle)
+            if not 0 <= datetime.now().timestamp() - float(cached["at"]) < 36 * 3600:
+                return
+            previous = cached["payload"]["forecast"]["daily"]
+            old_index = previous["time"].index(today)
+            high = previous["temperature_2m_max"][old_index]
+            if isinstance(high, bool) or not isinstance(high, (int, float)) or not math.isfinite(high):
+                return
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            return
+        highs[index] = high
+        daily["temperature_2m_max_retained"] = [i == index for i in range(len(dates))]
 
     def _radar_url(self):
         lat, lon = float(self.config["latitude"]), float(self.config["longitude"])
@@ -206,6 +235,7 @@ class WeatherProvider(Provider):
             when = stamp(value)
             if when and when.date() >= now.astimezone(zone).date():
                 days.append({"date": value, "high": at(daily.get("temperature_2m_max"), index),
+                             "high_retained": bool(at(daily.get("temperature_2m_max_retained"), index)),
                              "low": at(daily.get("temperature_2m_min"), index),
                              "code": at(daily.get("weather_code"), index),
                              "rain": at(daily.get("precipitation_probability_max"), index),
@@ -216,6 +246,11 @@ class WeatherProvider(Provider):
                              "sunset": (stamp(at(daily.get("sunset"), index)).isoformat()
                                         if stamp(at(daily.get("sunset"), index)) else None),
                              "uv": at(daily.get("uv_index_max"), index)})
+        # When HA has already removed today's high and no earlier value was
+        # cached, use the next five complete dates instead of a dash for today.
+        if (len(days) > 5 and days[0]["date"] == now.astimezone(zone).date().isoformat()
+                and days[0]["high"] is None):
+            days = days[1:]
         current = forecast.get("current", {})
         return {"source": "home_assistant", "timezone": str(zone), "generated_at": forecast.get("updated_at", now.isoformat()),
                 "radar_relevant": bool(radar_relevant),
